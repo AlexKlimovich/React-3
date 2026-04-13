@@ -23,18 +23,23 @@ export function ToDoListModule() {
     [],
   );
 
-  const addTask = useCallback((text: string, desc: string, priority: Priority) => {
-    setSavedTasks((prev) => [
-      {
-        id: Date.now(),
-        text, desc, priority,
-        status: 'new',
-        completed: false,
-        createdAt: new Date().toISOString(),
-      },
-      ...prev,
-    ]);
-  }, []);
+  const addTask = useCallback(
+    (text: string, desc: string, priority: Priority) => {
+      setSavedTasks((prev) => [
+        {
+          id: Date.now(),
+          text,
+          desc,
+          priority,
+          status: 'new',
+          completed: false,
+          createdAt: new Date().toISOString(),
+        },
+        ...prev,
+      ]);
+    },
+    [],
+  );
 
   const toggleTask = useCallback((id: number) => {
     setSavedTasks((prev) =>
@@ -49,15 +54,20 @@ export function ToDoListModule() {
 
   const changeStatusTask = useCallback((id: number, newStatus: string) => {
     setSavedTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, status: newStatus as Status } : t)),
+      prev.map((t) =>
+        t.id === id ? { ...t, status: newStatus as Status } : t,
+      ),
     );
   }, []);
 
-  const changePriorityTask = useCallback((id: number, newPriority: Priority) => {
-    setSavedTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, priority: newPriority } : t)),
-    );
-  }, []);
+  const changePriorityTask = useCallback(
+    (id: number, newPriority: Priority) => {
+      setSavedTasks((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, priority: newPriority } : t)),
+      );
+    },
+    [],
+  );
 
   const deleteAllTasks = useCallback(() => {
     setSavedTasks([]);
@@ -77,7 +87,9 @@ export function ToDoListModule() {
     (id: number, newText: string, newDesc: string, newPriority: Priority) => {
       setSavedTasks((prev) =>
         prev.map((t) =>
-          t.id === id ? { ...t, text: newText, desc: newDesc, priority: newPriority } : t,
+          t.id === id
+            ? { ...t, text: newText, desc: newDesc, priority: newPriority }
+            : t,
         ),
       );
       setEditingTask(null);
