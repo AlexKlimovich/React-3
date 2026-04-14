@@ -9,7 +9,7 @@ type HandleDragEnd = (coords: Coords) => void;
 
 export const useDragndrop = (onDragEnd: HandleDragEnd) => {
   const [target, setTarget] = useState<HTMLElement | null>(null);
-  const dragEndCbRef = useRef<HandleDragEnd>(null);
+  const dragEndCbRef = useRef<HandleDragEnd | null>(null);
 
   useEffect(() => {
     dragEndCbRef.current = onDragEnd;
@@ -18,55 +18,61 @@ export const useDragndrop = (onDragEnd: HandleDragEnd) => {
   useEffect(() => {
     if (!target) return;
 
-    const acMain = new AbortController();
-    const acHandlers = new AbortController();
+    const ac = new AbortController();
 
-    target.addEventListener(
-      'mousedown',
-      ({ clientX, clientY }) => {
-        target.style.zIndex = '1000';
+    const handleMouseDown = (event: MouseEvent) => {
+      event.preventDefault();
 
-        const elemCoords = target.getBoundingClientRect();
-        const offsetX = clientX - elemCoords.x;
-        const offsetY = clientY - elemCoords.y;
+      const parent = target.offsetParent as HTMLElement | null;
+      if (!parent) return;
 
-        let top: number = elemCoords.y;
-        let left: number = elemCoords.x;
+      const targetRect = target.getBoundingClientRect();
+      const parentRect = parent.getBoundingClientRect();
 
-        const handlemouseMove = (event: MouseEvent) => {
-          const { clientX, clientY } = event;
-          top = clientY - offsetY;
-          left = clientX - offsetX;
-          target.style.top = `${top}px`;
-          target.style.left = `${left}px`;
-        };
+      const { clientX, clientY } = event;
 
-        const clean = () => {
-          target.style.zIndex = '0';
-          target.removeEventListener('mousemove', handlemouseMove);
-          target.removeEventListener('mouseup', clean);
-          target.removeEventListener('mouseleave', clean);
-          dragEndCbRef.current?.({ left, top });
-        };
+      // смещение курсора внутри элемента
+      const offsetX = clientX - targetRect.left;
+      const offsetY = clientY - targetRect.top;
 
-        target.addEventListener('mouseleave', clean, {
-          signal: acHandlers.signal,
-        });
-        target.addEventListener('mousemove', handlemouseMove, {
-          signal: acHandlers.signal,
-        });
-        target.addEventListener('mouseup', clean, {
-          signal: acHandlers.signal,
-        });
-      },
-      {
-        signal: acMain.signal,
-      },
-    );
+      // стартовая позиция относительно родителя
+      let left = targetRect.left - parentRect.left;
+      let top = targetRect.top - parentRect.top;
+
+      target.style.zIndex = '1000';
+
+      const handleMouseMove = (e: MouseEvent) => {
+        left = e.clientX - parentRect.left - offsetX;
+        top = e.clientY - parentRect.top - offsetY;
+
+        target.style.left = `${left}px`;
+        target.style.top = `${top}px`;
+      };
+
+      const handleMouseUp = () => {
+        target.style.zIndex = '0';
+
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+
+        dragEndCbRef.current?.({ left, top });
+      };
+
+      document.addEventListener('mousemove', handleMouseMove, {
+        signal: ac.signal,
+      });
+
+      document.addEventListener('mouseup', handleMouseUp, {
+        signal: ac.signal,
+      });
+    };
+
+    target.addEventListener('mousedown', handleMouseDown, {
+      signal: ac.signal,
+    });
 
     return () => {
-      acMain.abort();
-      acHandlers.abort();
+      ac.abort();
     };
   }, [target]);
 

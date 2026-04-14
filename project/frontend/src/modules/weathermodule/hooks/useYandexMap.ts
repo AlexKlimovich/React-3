@@ -57,11 +57,7 @@ export function useYandexMap() {
   const initMapByAdress = useCallback(
     (address: string): Promise<[number, number]> => {
       return new Promise((resolve, reject) => {
-        // ❌ Было: async () => { ... }
-        // ✅ Стало: обычная функция + .then() или IIFE
-
         window.ymaps.ready(() => {
-          // Вариант А: Обёртка в IIFE (немедленно вызываемая асинхронная функция)
           void (async () => {
             try {
               const geocodeRes = await window.ymaps.geocode(address);
@@ -95,7 +91,6 @@ export function useYandexMap() {
               mapRef.current = myMap;
               resolve(coords);
             } catch (error: unknown) {
-              // ✅ Гарантируем, что в reject всегда летит объект Error
               const err =
                 error instanceof Error ? error : new Error(String(error));
               reject(err);
@@ -104,14 +99,13 @@ export function useYandexMap() {
         });
       });
     },
-    [], // зависимостей нет, т.к. вся логика внутри
+    [],
   );
 
   const addMarker = useCallback(
     (id: string, coords: number[], name: string) => {
       if (!mapRef.current) return;
 
-      // ✅ Placemark теперь типизирован
       const placemark: YMapsPlacemark = new window.ymaps.Placemark(coords, {
         balloonContent: name,
       });
