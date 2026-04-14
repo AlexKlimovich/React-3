@@ -54,6 +54,59 @@ export function useYandexMap() {
     [],
   );
 
+  const initMapByAdress = useCallback(
+    (address: string): Promise<[number, number]> => {
+      return new Promise((resolve, reject) => {
+        // ❌ Было: async () => { ... }
+        // ✅ Стало: обычная функция + .then() или IIFE
+
+        window.ymaps.ready(() => {
+          // Вариант А: Обёртка в IIFE (немедленно вызываемая асинхронная функция)
+          void (async () => {
+            try {
+              const geocodeRes = await window.ymaps.geocode(address);
+              const firstGeoObject = geocodeRes.geoObjects.get(0);
+
+              if (!firstGeoObject) {
+                reject(new Error(`Адрес "${address}" не найден на карте`));
+                return;
+              }
+
+              const coords = firstGeoObject.geometry?.getCoordinates() as [
+                number,
+                number,
+              ];
+
+              const myMap: YMapsMap = new window.ymaps.Map('map', {
+                center: coords,
+                zoom: 17,
+                controls: ['zoomControl'],
+              });
+
+              const placemark: YMapsPlacemark = new window.ymaps.Placemark(
+                coords,
+                {
+                  balloonContent: name,
+                },
+              );
+
+              myMap.geoObjects.add(placemark);
+
+              mapRef.current = myMap;
+              resolve(coords);
+            } catch (error: unknown) {
+              // ✅ Гарантируем, что в reject всегда летит объект Error
+              const err =
+                error instanceof Error ? error : new Error(String(error));
+              reject(err);
+            }
+          })();
+        });
+      });
+    },
+    [], // зависимостей нет, т.к. вся логика внутри
+  );
+
   const addMarker = useCallback(
     (id: string, coords: number[], name: string) => {
       if (!mapRef.current) return;
@@ -79,5 +132,5 @@ export function useYandexMap() {
     }
   }, []);
 
-  return { mapRef, initMap, addMarker, removeMarker };
+  return { mapRef, initMap, addMarker, removeMarker, initMapByAdress };
 }

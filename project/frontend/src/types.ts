@@ -1,12 +1,12 @@
-export type User = {
-  name: string;
-  age: number;
-  email: string;
-  isAdmin: boolean;
-  login: string;
-};
+// export type User = {
+//   name: string;
+//   age: number;
+//   email: string;
+//   isAdmin: boolean;
+//   login: string;
+// };
 
-export type User2 = {
+export type User = {
   uuid: string;
   fullName: string;
   username: string;

@@ -10,6 +10,9 @@ const Home = lazy(() => import('./pages/home'));
 const NoticePage = lazy(() => import('./pages/notice'));
 const ToDoList = lazy(() => import('./pages/todolist'));
 const PointsPage = lazy(() => import('./pages/weather'));
+const UsersPage = lazy(() => import('./pages/users'));
+const ListUsersPage = lazy(() => import('./pages/users/List'));
+const OneUserPage = lazy(() => import('./pages/users/One'));
 
 export function App() {
   const { isLogged } = useAuthContext() ?? {};
@@ -49,6 +52,11 @@ export function App() {
             isLogged ? <PointsPage /> : <Navigate to={ROUTES.login} replace />
           }
         />
+
+        <Route path={`${ROUTES.users.index}/`} element={<UsersPage />}>
+          <Route index element={<ListUsersPage />} />
+          <Route path=":userId" element={<OneUserPage />} />
+        </Route>
 
         <Route
           path="*"

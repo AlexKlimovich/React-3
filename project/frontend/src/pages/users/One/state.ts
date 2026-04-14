@@ -1,30 +1,38 @@
-import type { User2 } from '@/types';
+import type { APIResponse, User } from '@/types';
 import { makeAutoObservable, runInAction } from 'mobx';
 
 export class State {
-  user?: User2 = undefined;
+  user?: User = undefined;
 
   loading = false;
 
   constructor() {
     makeAutoObservable(this);
   }
+  getAddress(): string | undefined {
+    return this.user?.address;
+  }
+  load(userId: string): Promise<User | null> {
+    if (userId === this.user?.uuid) return Promise.resolve(this.user);
+    if (this.loading) return Promise.resolve(null);
 
-  load(userId: string) {
-    if (userId === this.user?.uuid) return;
-    if (this.loading) return;
     this.loading = true;
 
-    fetch(`http://localhost:8081/api/users/${userId}`, {
-      method: 'GET',
-    })
-      .then((res) => res.json())
-      .then((responseData: User2) => {
-        runInAction(() => {
-          this.user = responseData;
+    return fetch(`http://localhost:8082/api/users/${userId}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((responseData: APIResponse<User>) => {
+        return runInAction(() => {
+          this.user = responseData.data;
+          return responseData.data;
         });
       })
-      .catch(() => {})
+      .catch((err) => {
+        console.error('Load error:', err);
+        return null;
+      })
       .finally(() => {
         runInAction(() => {
           this.loading = false;

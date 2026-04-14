@@ -30,6 +30,12 @@ export const Header = () => {
           <Link to={ROUTES.weather} className={isActive(ROUTES.weather)}>
             Weather
           </Link>
+          <Link
+            to={ROUTES.users.index}
+            className={isActive(ROUTES.users.index)}
+          >
+            Users
+          </Link>
         </nav>
       </div>
 

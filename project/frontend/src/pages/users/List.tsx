@@ -1,14 +1,14 @@
 import { Link, NavLink } from 'react-router';
 import { ROUTES } from '@/constants/routes';
 import { Table, type TableProps } from 'antd';
-import type { User2 } from '@/types';
+import type { User } from '@/types';
 import { useEffect } from 'react';
 import { withState } from '@/states';
 
 const List = withState(({ state: { usersState } }) => {
   const { users, loading } = usersState;
 
-  const columns: TableProps<User2>['columns'] = [
+  const columns: TableProps<User>['columns'] = [
     {
       title: 'Name',
       dataIndex: 'fullName',

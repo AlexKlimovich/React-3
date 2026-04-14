@@ -14,6 +14,13 @@ export default defineConfig({
   entry: {
     main: './src/main.tsx',
   },
+
+  output: {
+    publicPath: '/',
+    filename: isDev ? '[name].js' : '[name].[contenthash:8].js',
+    assetModuleFilename: 'assets/[hash][ext][query]',
+    clean: true,
+  },
   resolve: {
     extensions: ['...', '.ts', '.tsx', '.jsx'],
     alias: {

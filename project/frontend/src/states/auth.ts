@@ -29,7 +29,7 @@ export class AuthState {
     this.loading = true;
     const { login, pass } = data;
 
-    fetch('http://localhost:8081/api/login', {
+    fetch('http://localhost:8082/api/login', {
       method: 'POST',
       body: JSON.stringify({ login, pass: Number(pass) }),
     })

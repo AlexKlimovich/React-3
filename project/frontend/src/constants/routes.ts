@@ -4,4 +4,9 @@ export const ROUTES = {
   notice: '/notice',
   todolist: '/todolist',
   weather: '/weather',
+  users: {
+    index: '/users',
+    id: '/users/:userId',
+    getLinkById: (userId: string) => `/users/${userId}`,
+  },
 };
